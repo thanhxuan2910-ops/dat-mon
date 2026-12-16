@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Đặt món</title>
+<style>
+:root{--brand:#c2410c;--brand2:#9a3412;--ink:#1f1a17;--muted:#6b625c;--line:#e6e0da;--bg:#f6f4f1;--ok:#15803d}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Segoe UI",Roboto,Arial,sans-serif}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:12px;padding:10px 14px}
+button.pri{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:700}
+input,textarea,select{font:inherit;width:100%;border:1px solid var(--line);border-radius:12px;padding:11px 12px;background:#fff;color:var(--ink)}
+input:focus,textarea:focus{outline:2px solid #fdba74;border-color:#fb923c}
+label{display:block;font-size:14px;color:var(--muted);margin:12px 0 5px}
+header{background:#2b1d16;color:#fff;padding:18px 16px 14px}
+header h1{margin:0;font-size:22px}
+header p{margin:4px 0 0;color:#e9ddd4;font-size:14px}
+.wrap{max-width:720px;margin:0 auto;padding:0 12px 120px}
+.cats{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;gap:6px;overflow-x:auto;padding:10px 0;scrollbar-width:none}
+.cats button{white-space:nowrap;border-radius:20px;padding:7px 14px;font-size:14px}
+.cats button.on{background:#2b1d16;color:#fff;border-color:#2b1d16}
+h2{font-size:17px;margin:18px 0 8px}
+.it{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.it img{width:72px;height:72px;border-radius:10px;object-fit:cover;flex:none}
+.it .t{flex:1;min-width:0}
+.it b{display:block;font-size:15.5px}
+.it small{display:block;color:var(--muted);font-size:13px}
+.it .p{color:var(--brand);font-weight:700;margin-top:2px}
+.qty{display:flex;align-items:center;gap:6px;flex:none}
+.qty button{width:36px;height:36px;padding:0;border-radius:10px;font-size:20px;line-height:1}
+.qty .add{background:var(--brand);color:#fff;border-color:var(--brand)}
+.qty span{min-width:20px;text-align:center;font-weight:800}
+.off{opacity:.45}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:10;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%)}
+.bar button{width:100%;max-width:696px;display:block;margin:0 auto;padding:15px;font-size:17px;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.seg button{padding:10px 4px;font-size:14.5px;font-weight:600}
+.seg button.on{background:#2b1d16;color:#fff;border-color:#2b1d16}
+.sum{display:flex;justify-content:space-between;font-size:18px;font-weight:800;margin-top:8px}
+.line{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}
+.err{color:#b91c1c;font-size:14px;margin-top:6px}
+.send{display:grid;gap:8px;margin-top:12px}
+.send button{padding:14px;font-size:16px;font-weight:700}
+.note{background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:10px 12px;font-size:14px}
+.hidden{display:none}
+.quick{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.quick button{padding:7px 10px;font-size:14px}
+.quick button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+</style>
+</head>
+<body>
+<header><h1 id="shop">Đặt món</h1><p id="sub">Chọn món, điền số điện thoại, bấm gửi – quán sẽ gọi lại xác nhận.</p></header>
+<div class="wrap">
+  <div id="menuView">
+    <div class="cats" id="cats"></div>
+    <div id="list"><p class="note">Đang tải thực đơn...</p></div>
+  </div>
+  <div id="formView" class="hidden">
+    <button onclick="show('menu')" style="margin-top:12px">← Chọn thêm món</button>
+    <div class="card"><b>Món đã chọn</b><div id="sel"></div><div class="sum"><span>Tiền món</span><span id="sumv"></span></div>
+      <div id="shipnote" class="muted" style="font-size:13px;color:var(--muted)"></div></div>
+    <div class="card">
+      <b>Thông tin của bạn</b>
+      <label>Số điện thoại *</label><input id="phone" inputmode="tel" autocomplete="tel" placeholder="09xx xxx xxx">
+      <label>Tên gọi *</label><input id="name" autocomplete="name" placeholder="Ví dụ: Chị Lan">
+      <label>Hình thức nhận món</label>
+      <div class="seg" id="modeSeg"></div>
+      <div id="addrBox"><label>Địa chỉ giao *</label><input id="addr" autocomplete="street-address" placeholder="Số nhà, ngõ, đường, phường"></div>
+      <div id="tableBox" class="hidden"><label>Bàn số</label><input id="table" inputmode="numeric"></div>
+      <label>Thời gian nhận</label>
+      <div class="seg" style="grid-template-columns:1fr 1fr" id="whenSeg"></div>
+      <div id="timeBox" class="hidden">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px"><input type="date" id="dDate"><input type="time" id="dTime"></div>
+        <div class="quick" id="quick"></div>
+      </div>
+      <label>Ghi chú cho quán</label><textarea id="note" rows="2" placeholder="Ít cay, không hành, gọi trước khi giao..."></textarea>
+      <div class="err" id="err"></div>
+    </div>
+    <div class="card">
+      <b>Gửi đơn cho quán</b>
+      <div class="send" id="sendLocal" style="display:none">
+        <button class="pri" onclick="sendLocal()" id="btnLocal">✅ Gửi đơn cho quán</button>
+      </div>
+      <div class="send" id="sendRemote">
+        <button class="pri" onclick="send('sms')">📩 Gửi đơn bằng tin nhắn</button>
+        <button onclick="send('zalo')">💬 Gửi đơn qua Zalo</button>
+      </div>
+      <div class="send" id="sendCall"><button onclick="send('call')">📞 Gọi điện cho quán</button></div>
+      <p id="sendHint" style="font-size:13px;color:var(--muted);margin:10px 0 0">Bấm “Gửi đơn bằng tin nhắn”, điện thoại sẽ mở sẵn tin nhắn có đủ món – bạn chỉ cần bấm Gửi. Quán xác nhận và báo phí ship (nếu có) qua điện thoại.</p>
+    </div>
+  </div>
+  <div id="doneView" class="hidden">
+    <div class="card" style="text-align:center;margin-top:24px">
+      <div style="font-size:52px" id="doneIcon">⏳</div>
+      <h2 id="doneTitle" style="margin:6px 0">Đã gửi đơn cho quán</h2>
+      <p id="doneText" style="color:var(--muted)">Quán đang xem đơn của bạn, vui lòng đợi trong giây lát...</p>
+      <div id="doneList" style="text-align:left"></div>
+      <button style="margin-top:14px" onclick="newOrder()">🧾 Gọi thêm món</button>
+    </div>
+  </div>
+</div>
+<div class="bar" id="bar"><button class="pri" id="barBtn" onclick="show('form')"></button></div>
+
+<script>
+let M=null, Q={}, mode='ship', when='now', cat='';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>(Math.round(n)||0).toLocaleString('vi-VN')+' đ';
+const pad=n=>String(n).padStart(2,'0');
+const dstr=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const params=new URLSearchParams(location.search);
+const TABLE=params.get('ban');
+
+let LOCAL=false;
+fetch('/api/ping',{cache:'no-store'}).then(r=>r.ok&&r.json()).then(j=>{ if(j&&j.ok){ LOCAL=true; setSendMode(); } }).catch(()=>{});
+function setSendMode(){
+  $('#sendLocal').style.display=LOCAL?'':'none'; $('#sendRemote').style.display=LOCAL?'none':'';
+  $('#sendCall').style.display=(M&&M.shop.phone)?'':'none';
+  $('#sendHint').textContent=LOCAL?'Bấm gửi là đơn về thẳng quầy. Quán xác nhận ngay trên màn hình này.':'Bấm “Gửi đơn bằng tin nhắn”, điện thoại sẽ mở sẵn tin nhắn có đủ món – bạn chỉ cần bấm Gửi. Quán xác nhận và báo phí ship (nếu có) qua điện thoại.';
+}
+fetch('menu.json?v='+Date.now()).then(r=>r.json()).then(d=>{M=d; init(); setSendMode();}).catch(()=>{$('#list').innerHTML='<p class="note">Chưa tải được thực đơn. Bạn kiểm tra mạng rồi tải lại trang, hoặc gọi điện cho quán.</p>';});
+
+function init(){
+  document.title='Đặt món – '+M.shop.name;
+  $('#shop').textContent=M.shop.name;
+  $('#sub').textContent=(TABLE?'Bàn '+TABLE+' · ':'')+(M.shop.address?M.shop.address+' · ':'')+(M.shop.phone?'ĐT '+M.shop.phone:'Chọn món rồi bấm gửi cho quán');
+  if(TABLE){ mode='tai_quan'; $('#table').value=TABLE; }
+  // nhớ thông tin khách trên chính điện thoại của khách cho lần sau
+  try{ const me=JSON.parse(localStorage.getItem('dm_me')||'{}'); $('#phone').value=me.phone||''; $('#name').value=me.name||''; $('#addr').value=me.addr||''; }catch(e){}
+  const cats=[...new Set(M.items.map(i=>i.cat))];
+  $('#cats').innerHTML=cats.map(c=>`<button onclick="jump('${esc(c)}')">${esc(c)}</button>`).join('');
+  $('#list').innerHTML=cats.map(c=>`<h2 id="c-${esc(c)}">${esc(c)}</h2>`+M.items.filter(i=>i.cat===c).map(i=>`
+    <div class="it ${i.on?'':'off'}">${i.img?`<img src="${i.img}" alt="">`:''}
+      <div class="t"><b>${esc(i.name)}</b>${i.desc?`<small>${esc(i.desc)}</small>`:''}<div class="p">${i.on?money(i.price):'Tạm hết'}</div></div>
+      ${i.on?`<div class="qty" id="q-${i.id}"></div>`:''}</div>`).join('')).join('');
+  drawQty(); drawSeg(); drawWhen();
+}
+function jump(c){ const el=document.getElementById('c-'+c); if(el) window.scrollTo({top:el.offsetTop-60,behavior:'smooth'}); }
+function drawQty(){
+  M.items.forEach(i=>{ const el=document.getElementById('q-'+i.id); if(!el) return; const q=Q[i.id]||0;
+    el.innerHTML = q ? `<button onclick="chg('${i.id}',-1)">−</button><span>${q}</span><button class="add" onclick="chg('${i.id}',1)">+</button>` : `<button class="add" onclick="chg('${i.id}',1)">+</button>`; });
+  const n=Object.values(Q).reduce((s,x)=>s+x,0);
+  $('#bar').classList.toggle('hidden', !n || !$('#formView').classList.contains('hidden'));
+  $('#barBtn').innerHTML=`Xem đơn · ${n} món · ${money(total())} →`;
+}
+function chg(id,d){ Q[id]=Math.max(0,(Q[id]||0)+d); if(!Q[id]) delete Q[id]; drawQty(); if(!$('#formView').classList.contains('hidden')) drawSel(); }
+const total=()=>Object.entries(Q).reduce((s,[id,q])=>s+q*(M.items.find(i=>i.id===id)||{price:0}).price,0);
+function show(v){
+  $('#menuView').classList.toggle('hidden',v!=='menu'); $('#formView').classList.toggle('hidden',v!=='form');
+  if(v==='form') drawSel(); drawQty(); window.scrollTo(0,0);
+}
+function drawSel(){
+  const ent=Object.entries(Q);
+  if(!ent.length){ show('menu'); return; }
+  $('#sel').innerHTML=ent.map(([id,q])=>{const i=M.items.find(x=>x.id===id);return `<div class="line"><span>${esc(i.name)}</span><span style="white-space:nowrap">
+    <button style="padding:2px 9px" onclick="chg('${id}',-1)">−</button> <b>${q}</b> <button style="padding:2px 9px" onclick="chg('${id}',1)">+</button> &nbsp;${money(q*i.price)}</span></div>`;}).join('');
+  $('#sumv').textContent=money(total());
+  $('#shipnote').textContent = mode==='ship' ? 'Chưa gồm phí ship – quán sẽ báo khi gọi xác nhận.' : '';
+}
+function drawSeg(){
+  const opts=[['ship','🛵 Giao tận nơi'],['lay','🥡 Đến lấy'],['tai_quan','🍽️ Ăn tại quán']];
+  $('#modeSeg').innerHTML=opts.map(([k,l])=>`<button class="${mode===k?'on':''}" onclick="mode='${k}';drawSeg();drawSel()">${l}</button>`).join('');
+  $('#addrBox').classList.toggle('hidden',mode!=='ship'); $('#tableBox').classList.toggle('hidden',mode!=='tai_quan');
+}
+function drawWhen(){
+  $('#whenSeg').innerHTML=[['now','Càng sớm càng tốt'],['hen','Hẹn giờ']].map(([k,l])=>`<button class="${when===k?'on':''}" onclick="setWhen('${k}')">${l}</button>`).join('');
+  $('#timeBox').classList.toggle('hidden',when!=='hen');
+  const t=$('#dTime').value;
+  $('#quick').innerHTML=['10:30','11:00','11:30','12:00','17:30','18:00','18:30','19:00'].map(v=>`<button class="${t===v?'on':''}" onclick="$('#dTime').value='${v}';drawWhen()">${v}</button>`).join('');
+}
+function setWhen(k){ when=k; if(k==='hen' && !$('#dDate').value){ $('#dDate').value=dstr(new Date()); } drawWhen(); }
+$('#dTime')?.addEventListener('change',drawWhen);
+
+function buildMsg(){
+  const phone=$('#phone').value.replace(/[^\d+]/g,''), name=$('#name').value.trim(), addr=$('#addr').value.trim(), note=$('#note').value.trim(), table=$('#table').value.trim();
+  if(!Object.keys(Q).length) return {err:'Bạn chưa chọn món nào.'};
+  if(!/^(\+?84|0)\d{9}$/.test(phone)) return {err:'Số điện thoại chưa đúng (10 số, bắt đầu bằng 0).'};
+  if(!name) return {err:'Bạn cho quán xin tên gọi nhé.'};
+  if(mode==='ship' && !addr) return {err:'Bạn điền địa chỉ giao giúp quán nhé.'};
+  let due='';
+  if(when==='hen'){ if(!$('#dDate').value||!$('#dTime').value) return {err:'Bạn chọn ngày và giờ hẹn nhé.'}; due=$('#dDate').value+'T'+$('#dTime').value; }
+  localStorage.setItem('dm_me',JSON.stringify({phone,name,addr}));
+  const items=Object.entries(Q).map(([id,q])=>{const i=M.items.find(x=>x.id===id);return {id,q,name:i.name,price:i.price};});
+  const modeTxt={ship:'Giao tận nơi',lay:'Đến quán lấy',tai_quan:'Ăn tại quán'+(table?' – bàn '+table:'')}[mode];
+  const dueTxt= due ? $('#dTime').value+' ngày '+$('#dDate').value.split('-').reverse().join('/') : 'Càng sớm càng tốt';
+  const code={v:1,m:mode,p:phone,n:name,a:mode==='ship'?addr:'',b:mode==='tai_quan'?table:'',d:due,g:note,i:items.map(x=>[x.id,x.q])};
+  const b64=btoa(unescape(encodeURIComponent(JSON.stringify(code)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  const txt=['ĐẶT MÓN – '+M.shop.name,'Tên: '+name,'SĐT: '+phone,modeTxt+(mode==='ship'?': '+addr:''),'Nhận lúc: '+dueTxt,
+    ...items.map(x=>'- '+x.q+' x '+x.name),'Tiền món: '+money(total())+(mode==='ship'?' (chưa gồm ship)':''),note?'Ghi chú: '+note:'','#DM:'+b64].filter(Boolean).join('\n');
+  return {txt, code, items};
+}
+let sentId=null, pollT=null;
+async function sendLocal(){
+  const r=buildMsg(); $('#err').textContent=r.err||''; if(r.err){ $('#err').scrollIntoView({behavior:'smooth',block:'center'}); return; }
+  const btn=$('#btnLocal'); btn.disabled=true; btn.textContent='Đang gửi...';
+  try{
+    const res=await fetch('/api/order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(r.code)});
+    const j=await res.json(); if(!res.ok) throw new Error(j.err||'Lỗi');
+    sentId=j.id;
+    $('#doneList').innerHTML=r.items.map(x=>`<div class="line"><span>${x.q} × ${esc(x.name)}</span><span>${money(x.q*x.price)}</span></div>`).join('')+`<div class="sum"><span>Tiền món</span><span>${money(total())}</span></div>`;
+    Q={}; drawQty();
+    $('#menuView').classList.add('hidden'); $('#formView').classList.add('hidden'); $('#doneView').classList.remove('hidden'); $('#bar').classList.add('hidden'); window.scrollTo(0,0);
+    setDone('cho'); clearInterval(pollT); pollT=setInterval(poll,4000);
+  }catch(e){ $('#err').textContent=(e.message&&e.message!=='Failed to fetch')?e.message:'Chưa gửi được. Bạn kiểm tra đã bắt Wi-Fi của quán chưa, hoặc gọi nhân viên nhé.'; }
+  btn.disabled=false; btn.textContent='✅ Gửi đơn cho quán';
+}
+async function poll(){ try{ const j=await (await fetch('/api/status?id='+sentId,{cache:'no-store'})).json(); setDone(j.status,j.no); if(j.status!=='cho') clearInterval(pollT); }catch(e){} }
+function setDone(s,no){
+  const t={cho:['⏳','Đã gửi đơn cho quán','Quán đang xem đơn của bạn, vui lòng đợi trong giây lát...'],
+    nhan:['✅','Quán đã nhận đơn'+(no?' #'+no:''),'Món của bạn đang được chuẩn bị. Cảm ơn bạn!'],
+    tu_choi:['⚠️','Quán chưa nhận được đơn này','Có thể có món đã hết. Bạn vui lòng gọi nhân viên để được hỗ trợ nhé.'],
+    khong_co:['⚠️','Không tìm thấy đơn','Bạn vui lòng gọi nhân viên nhé.']}[s]||['⏳','Đã gửi đơn','...'];
+  $('#doneIcon').textContent=t[0]; $('#doneTitle').textContent=t[1]; $('#doneText').textContent=t[2];
+}
+function newOrder(){ clearInterval(pollT); $('#doneView').classList.add('hidden'); show('menu'); }
+function send(how){
+  const r=buildMsg(); $('#err').textContent=r.err||''; if(r.err){ $('#err').scrollIntoView({behavior:'smooth',block:'center'}); return; }
+  const ph=M.shop.phone.replace(/[^\d]/g,'');
+  if(how==='call'){ location.href='tel:'+ph; return; }
+  if(how==='sms'){ const ios=/iPhone|iPad|iPod/.test(navigator.userAgent); location.href='sms:'+ph+(ios?'&':'?')+'body='+encodeURIComponent(r.txt); return; }
+  // Zalo không cho điền sẵn nội dung: chép đơn vào bộ nhớ tạm rồi mở Zalo của quán
+  const done=()=>{ alert('Đã chép nội dung đơn. Khi Zalo mở ra, bạn nhấn giữ ô chat → Dán → Gửi.'); location.href='https://zalo.me/'+ph; };
+  if(navigator.clipboard) navigator.clipboard.writeText(r.txt).then(done,()=>{ prompt('Bạn chép đoạn này rồi dán vào Zalo:',r.txt); location.href='https://zalo.me/'+ph; });
+  else { prompt('Bạn chép đoạn này rồi dán vào Zalo:',r.txt); location.href='https://zalo.me/'+ph; }
+}
+</script>
+</body>
+</html>
